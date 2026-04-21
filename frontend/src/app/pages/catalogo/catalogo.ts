@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CarritoService } from '../../services/carrito';
 import { ProductoService } from '../../services/producto';
@@ -11,23 +11,51 @@ import { ProductoService } from '../../services/producto';
   templateUrl: './catalogo.html',
   styleUrl: './catalogo.css'
 })
-export class Catalogo implements OnInit {
+export class Catalogo implements OnInit, OnDestroy {
 
   productos: any[] = [];
   productosFiltrados: any[] = [];
 
   busqueda = '';
-  categoriaSeleccionada = 'todos';
+  categoriaSeleccionada = 'TODOS';
 
   categorias: string[] = [
-    'todos',
-    'figuras',
-    'polos',
-    'accesorios',
-    'posters',
-    'llaveros',
-    'ofertas'
+    'TODOS',
+    'FIGURAS',
+    'ACCESORIOS',
+    'POSTERS',
+    'LLAVEROS',
+    'OFERTAS',
+    'PULSERAS',
+    'COLLARES',
+    'CORREAS',
+    'TAZAS',
+    'PELUCHES',
+    'POLOS',
+    'CASACAS',
+    'PANTALONES'
   ];
+
+  banners = [
+    {
+      imagen: '/BANNER1.jpg',
+      titulo: 'CATÁLOGO ANIME XTREMO',
+      texto: 'ENCUENTRA FIGURAS COLECCIONABLES Y TODO OTAKU EN UN SOLO LUGAR'
+    },
+    {
+      imagen: '/BANNER2.jpg',
+      titulo: 'COLECCIONES QUE IMPACTAN',
+      texto: 'DESCUBRE PRODUCTOS ÚNICOS PARA TU COLECCIÓN ANIME'
+    },
+    {
+      imagen: '/BANNER3.jpg',
+      titulo: 'PRODUCTOS Y OFERTAS INCREÍBLES',
+      texto: 'EXPLORA TODO NUESTRO CATÁLOGO CON EL MEJOR ESTILO OTAKU'
+    }
+  ];
+
+  bannerActual = 0;
+  intervaloBanner: any;
 
   constructor(
     private productoService: ProductoService,
@@ -35,6 +63,17 @@ export class Catalogo implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.cargarProductos();
+    this.iniciarSlider();
+  }
+
+  ngOnDestroy(): void {
+    if (this.intervaloBanner) {
+      clearInterval(this.intervaloBanner);
+    }
+  }
+
+  cargarProductos(): void {
     this.productoService.obtenerProductos().subscribe({
       next: (data) => {
         this.productos = data;
@@ -46,11 +85,29 @@ export class Catalogo implements OnInit {
     });
   }
 
-  filtrarProductos() {
+  iniciarSlider(): void {
+    this.intervaloBanner = setInterval(() => {
+      this.bannerActual = (this.bannerActual + 1) % this.banners.length;
+    }, 4000);
+  }
+
+  cambiarBanner(index: number): void {
+    this.bannerActual = index;
+  }
+
+  siguienteBanner(): void {
+    this.bannerActual = (this.bannerActual + 1) % this.banners.length;
+  }
+
+  anteriorBanner(): void {
+    this.bannerActual = (this.bannerActual - 1 + this.banners.length) % this.banners.length;
+  }
+
+  filtrarProductos(): void {
     let lista = [...this.productos];
 
-    if (this.categoriaSeleccionada !== 'todos') {
-      if (this.categoriaSeleccionada === 'ofertas') {
+    if (this.categoriaSeleccionada !== 'TODOS') {
+      if (this.categoriaSeleccionada === 'OFERTAS') {
         lista = lista.filter(p => p.oferta === true);
       } else {
         lista = lista.filter(
@@ -61,19 +118,20 @@ export class Catalogo implements OnInit {
 
     if (this.busqueda.trim() !== '') {
       lista = lista.filter(p =>
-        p.nombre?.toLowerCase().includes(this.busqueda.toLowerCase())
+        p.nombre?.toLowerCase().includes(this.busqueda.toLowerCase()) ||
+        p.descripcion?.toLowerCase().includes(this.busqueda.toLowerCase())
       );
     }
 
     this.productosFiltrados = lista;
   }
 
-  seleccionarCategoria(categoria: string) {
+  seleccionarCategoria(categoria: string): void {
     this.categoriaSeleccionada = categoria;
     this.filtrarProductos();
   }
 
-  agregar(nombre: string, precio: number, imagen: string) {
+  agregar(nombre: string, precio: number, imagen: string): void {
     const producto = {
       nombre,
       precio,

@@ -1,56 +1,75 @@
-<section class="catalogo-hero">
+<section
+  class="catalogo-hero"
+  [style.background-image]="'linear-gradient(rgba(0,0,0,0.58), rgba(20,61,115,0.38)), url(' + banners[bannerActual].imagen + ')'">
+
   <div class="catalogo-hero-contenido">
-    <h1>CATÁLOGO ANIME XTREMO</h1>
-    <p>Encuentra figuras, polos y accesorios otaku en un solo lugar.</p>
+    <h1>{{ banners[bannerActual].titulo }}</h1>
+    <p>{{ banners[bannerActual].texto }}</p>
+  </div>
+
+  <button class="flecha izquierda" (click)="anteriorBanner()">❮</button>
+  <button class="flecha derecha" (click)="siguienteBanner()">❯</button>
+
+  <div class="dots">
+    <span
+      *ngFor="let b of banners; let i = index"
+      (click)="cambiarBanner(i)"
+      [class.active]="i === bannerActual">
+    </span>
   </div>
 </section>
 
-<section class="catalogo-contenedor">
+<section class="seccion-catalogo">
+  <div class="catalogo-contenedor">
 
-  <div class="catalogo-buscador">
-    <input
-      type="text"
-      placeholder="Buscar producto..."
-      [(ngModel)]="busqueda"
-      (input)="filtrarProductos()"
-    >
-  </div>
+    <div class="catalogo-buscador">
+      <input
+        type="text"
+        placeholder="Buscar producto..."
+        [(ngModel)]="busqueda"
+        (input)="filtrarProductos()"
+      >
+    </div>
 
-  <div class="catalogo-filtros">
-    <button
-      *ngFor="let categoria of categorias"
-      (click)="seleccionarCategoria(categoria)"
-      [class.activo]="categoriaSeleccionada === categoria"
-    >
-      {{ categoria }}
-    </button>
-  </div>
+    <div class="catalogo-filtros">
+      <button
+        *ngFor="let categoria of categorias"
+        (click)="seleccionarCategoria(categoria)"
+        [class.activo]="categoriaSeleccionada === categoria"
+      >
+        {{ categoria }}
+      </button>
+    </div>
 
-  <div class="catalogo-info">
-    <p>Resultados: <strong>{{ productosFiltrados.length }}</strong></p>
-  </div>
+    <div class="catalogo-info">
+      <p>Resultados: <strong>{{ productosFiltrados.length }}</strong></p>
+    </div>
 
-  <div class="catalogo-productos" *ngIf="productosFiltrados.length > 0">
-    <div class="catalogo-card" *ngFor="let p of productosFiltrados">
-      <div class="catalogo-card-img">
-        <img [src]="getImagenUrl(p.imagen)" [alt]="p.nombre">
-        <span class="oferta-badge" *ngIf="p.oferta">OFERTA</span>
-      </div>
+    <div class="catalogo-productos" *ngIf="productosFiltrados.length > 0">
+      <div class="catalogo-card" *ngFor="let p of productosFiltrados">
 
-      <div class="catalogo-card-body">
-        <h3>{{ p.nombre }}</h3>
-        <p class="categoria">{{ p.categoria }}</p>
-        <p class="precio">S/ {{ p.precio }}</p>
+        <div class="catalogo-card-img">
+          <img [src]="getImagenUrl(p.imagen)" [alt]="p.nombre">
+          <span class="oferta-badge" *ngIf="p.oferta">OFERTA</span>
+        </div>
 
-        <button (click)="agregar(p.nombre, p.precio, p.imagen)">
-          Agregar al carrito
-        </button>
+        <div class="catalogo-card-body">
+          <h3>{{ p.nombre }}</h3>
+          <p class="categoria">{{ p.categoria }}</p>
+          <p class="descripcion-producto">{{ p.descripcion }}</p>
+          <p class="precio">S/ {{ p.precio }}</p>
+
+          <button (click)="agregar(p.nombre, p.precio, p.imagen)">
+            Agregar al carrito
+          </button>
+        </div>
+
       </div>
     </div>
-  </div>
 
-  <div class="sin-resultados" *ngIf="productosFiltrados.length === 0">
-    <p>No se encontraron productos.</p>
-  </div>
+    <div class="sin-resultados" *ngIf="productosFiltrados.length === 0">
+      <p>No se encontraron productos.</p>
+    </div>
 
+  </div>
 </section>

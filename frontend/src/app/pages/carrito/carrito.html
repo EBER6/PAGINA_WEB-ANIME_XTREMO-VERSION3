@@ -1,24 +1,65 @@
-<div class="contenedor-carrito">
-  <h1 class="titulo-carrito">🛒 Carrito de compras</h1>
+<section
+  class="carrito-hero"
+  [style.background-image]="'linear-gradient(rgba(0,0,0,0.58), rgba(20,61,115,0.38)), url(' + banners[bannerActual].imagen + ')'">
 
-  <div *ngIf="productos.length === 0">
-    <p class="vacio">No hay productos en el carrito</p>
+  <div class="carrito-hero-texto">
+    <h1>{{ banners[bannerActual].titulo }}</h1>
+    <p>{{ banners[bannerActual].texto }}</p>
   </div>
 
-  <div class="carrito-lista" *ngIf="productos.length > 0">
-    <div class="producto-carrito" *ngFor="let p of productos; let i = index">
-      <img [src]="getImagenUrl(p.imagen)" [alt]="p.nombre">
-      <h3>{{ p.nombre }}</h3>
-      <p>Precio: S/ {{ p.precio }}</p>
+  <button class="flecha izquierda" (click)="anteriorBanner()">❮</button>
+  <button class="flecha derecha" (click)="siguienteBanner()">❯</button>
 
-      <div class="botones-carrito">
-        <button (click)="eliminar(i)">Eliminar</button>
+  <div class="dots">
+    <span
+      *ngFor="let b of banners; let i = index"
+      (click)="cambiarBanner(i)"
+      [class.active]="i === bannerActual">
+    </span>
+  </div>
+</section>
+
+<section class="seccion-carrito">
+  <div class="contenedor-carrito">
+
+    <p class="descripcion">
+      REVISA TUS PRODUCTOS SELECCIONADOS Y CONTINÚA CON TU COMPRA
+    </p>
+
+    <h2 class="titulo-carrito">CARRITO DE COMPRAS</h2>
+
+    <div *ngIf="productos.length === 0" class="estado-vacio">
+      <p class="vacio">NO HAY PRODUCTOS EN EL CARRITO</p>
+
+      <div class="acciones-vacio">
+        <a routerLink="/catalogo" class="btn-vacio">VER PRODUCTOS</a>
       </div>
     </div>
-  </div>
 
-  <div class="acciones" *ngIf="productos.length > 0">
-    <button (click)="vaciar()">Vaciar carrito</button>
-    <button (click)="enviarWhatsApp()">Enviar pedido por WhatsApp</button>
+    <div *ngIf="productos.length > 0">
+      <div class="carrito-lista">
+        <div class="producto-carrito" *ngFor="let p of productos; let i = index">
+          <img [src]="getImagenUrl(p.imagen)" [alt]="p.nombre">
+          <h3>{{ p.nombre }}</h3>
+          <p class="precio">S/ {{ p.precio }}</p>
+
+          <div class="botones-carrito">
+            <button class="btn-eliminar" (click)="eliminar(i)">Eliminar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="resumen-carrito">
+        <h3>RESUMEN DEL PEDIDO</h3>
+        <p><strong>Productos:</strong> {{ productos.length }}</p>
+        <p><strong>Total:</strong> S/ {{ total }}</p>
+      </div>
+
+      <div class="acciones">
+        <button class="btn-vaciar" (click)="vaciar()">Vaciar carrito</button>
+        <button class="btn-pagar" (click)="irAPago()">Ir a pagar</button>
+      </div>
+    </div>
+
   </div>
-</div>
+</section>

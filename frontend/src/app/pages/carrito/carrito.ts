@@ -1,55 +1,101 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { CarritoService } from '../../services/carrito';
 
 @Component({
   selector: 'app-carrito',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   templateUrl: './carrito.html',
   styleUrl: './carrito.css'
 })
-export class Carrito {
+export class Carrito implements OnInit, OnDestroy {
   productos: any[] = [];
 
-  constructor(private carritoService: CarritoService) {
+  banners = [
+    {
+      imagen: '/BANNER1.jpg',
+      titulo: 'TU CARRITO ANIME XTREMO',
+      texto: 'REVISA TUS PRODUCTOS ANTES DE CONTINUAR CON TU COMPRA'
+    },
+    {
+      imagen: '/BANNER2.jpg',
+      titulo: 'LISTO PARA COMPRAR',
+      texto: 'CONFIRMA TUS PRODUCTOS Y PASA AL PAGO EN LÍNEA'
+    },
+    {
+      imagen: '/BANNER3.jpg',
+      titulo: 'FINALIZA TU PEDIDO',
+      texto: 'ASEGURA TUS FIGURAS, POLOS Y ACCESORIOS FAVORITOS'
+    }
+  ];
+
+  bannerActual = 0;
+  intervaloBanner: any;
+
+  constructor(
+    private carritoService: CarritoService,
+    private router: Router
+  ) {}
+
+  ngOnInit(): void {
+    this.actualizarCarrito();
+    this.iniciarSlider();
+  }
+
+  ngOnDestroy(): void {
+    if (this.intervaloBanner) {
+      clearInterval(this.intervaloBanner);
+    }
+  }
+
+  actualizarCarrito(): void {
     this.productos = this.carritoService.obtenerCarrito();
   }
 
-  eliminar(index: number) {
+  iniciarSlider(): void {
+    this.intervaloBanner = setInterval(() => {
+      this.bannerActual = (this.bannerActual + 1) % this.banners.length;
+    }, 4000);
+  }
+
+  cambiarBanner(index: number): void {
+    this.bannerActual = index;
+  }
+
+  siguienteBanner(): void {
+    this.bannerActual = (this.bannerActual + 1) % this.banners.length;
+  }
+
+  anteriorBanner(): void {
+    this.bannerActual = (this.bannerActual - 1 + this.banners.length) % this.banners.length;
+  }
+
+  eliminar(index: number): void {
     this.carritoService.eliminarProducto(index);
-    this.productos = this.carritoService.obtenerCarrito();
+    this.actualizarCarrito();
   }
 
-  vaciar() {
+  vaciar(): void {
     this.carritoService.vaciarCarrito();
-    this.productos = this.carritoService.obtenerCarrito();
+    this.actualizarCarrito();
   }
 
-  enviarWhatsApp() {
-    let mensaje = ' *PEDIDO - ANIME XTREMO* %0A%0A';
-    mensaje += ' *Productos:* %0A%0A';
+  get total(): number {
+    return this.productos.reduce((acc, p) => acc + Number(p.precio), 0);
+  }
 
-    let total = 0;
-
-    this.productos.forEach(p => {
-      mensaje += ` ${p.nombre} %0A`;
-      mensaje += ` S/${p.precio} %0A%0A`;
-      total += p.precio;
-    });
-
-    mensaje += `%0A *Total: S/${total}* %0A%0A`;
-    mensaje += 'Gracias por comprar en *Anime Xtremo* ';
-
-    const numero = '51922389292';
-    const url = `https://wa.me/${numero}?text=${mensaje}`;
-
-    window.open(url, '_blank');
+  irAPago(): void {
+    alert('Aquí irá la pasarela de pago en línea');
+    // luego aquí lo conectamos con tu pago en línea real
+    // this.router.navigate(['/pago']);
   }
 
   getImagenUrl(ruta: string): string {
     if (!ruta) return '';
     if (ruta.startsWith('http')) return ruta;
-    return `http://localhost:3000${ruta}`;
+    if (ruta.startsWith('/uploads')) return `http://localhost:3000${ruta}`;
+    return `http://localhost:3000/${ruta}`;
   }
 }

@@ -1,1 +1,103 @@
-<p>contacto works!</p>
+<section
+  class="contacto-hero"
+  [style.background-image]="'linear-gradient(rgba(0,0,0,0.58), rgba(20,61,115,0.40)), url(' + banners[bannerActual].imagen + ')'">
+
+  <div class="contacto-hero-texto">
+    <h1>{{ banners[bannerActual].titulo }}</h1>
+    <p>{{ banners[bannerActual].texto }}</p>
+  </div>
+
+  <button class="flecha izquierda" (click)="anteriorBanner()">❮</button>
+  <button class="flecha derecha" (click)="siguienteBanner()">❯</button>
+
+  <div class="dots">
+    <span
+      *ngFor="let b of banners; let i = index"
+      (click)="cambiarBanner(i)"
+      [class.active]="i === bannerActual">
+    </span>
+  </div>
+</section>
+
+<section class="seccion-contacto">
+  <div class="contacto-contenedor">
+
+    <p class="descripcion-contacto">
+      COMUNÍCATE CON NOSOTROS PARA CONSULTAS, PEDIDOS Y MÁS INFORMACIÓN
+    </p>
+
+    <h2>CONTACTO Y UBICACIÓN</h2>
+
+    <div class="contacto-grid">
+
+      <!-- INFORMACIÓN -->
+      <div class="contacto-info">
+        <div class="info-card">
+          <h3>📍 Dirección</h3>
+          <p>Ayacucho, Huamanga, Perú</p>
+        </div>
+
+        <div class="info-card">
+          <h3>📞 Teléfono / WhatsApp</h3>
+          <p>+51 922 389 292</p>
+        </div>
+
+        <div class="info-card">
+          <h3>✉️ Correo</h3>
+          <p>animextremo@gmail.com</p>
+        </div>
+
+        <div class="info-card">
+          <h3>🕒 Horario de atención</h3>
+          <p>Lunes a Sábado</p>
+          <p>9:00 AM - 8:00 PM</p>
+        </div>
+      </div>
+
+      <!-- FORMULARIO -->
+      <div class="contacto-formulario">
+        <h3>ENVÍANOS UN MENSAJE</h3>
+
+        <form (ngSubmit)="enviarFormulario()">
+          <div class="campo">
+            <label>Nombre completo</label>
+            <input type="text" [(ngModel)]="nombre" name="nombre" placeholder="Ingresa tu nombre">
+          </div>
+
+          <div class="campo">
+            <label>Correo electrónico</label>
+            <input type="email" [(ngModel)]="correo" name="correo" placeholder="Ingresa tu correo">
+          </div>
+
+          <div class="campo">
+            <label>Asunto</label>
+            <input type="text" [(ngModel)]="asunto" name="asunto" placeholder="Ejemplo: Consulta de producto">
+          </div>
+
+          <div class="campo">
+            <label>Mensaje</label>
+            <textarea [(ngModel)]="mensaje" name="mensaje" rows="5" placeholder="Escribe tu mensaje aquí"></textarea>
+          </div>
+
+          <button type="submit">Enviar mensaje</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- MAPA -->
+    <div class="mapa-seccion">
+      <h3>UBÍCANOS EN EL MAPA</h3>
+      <div class="mapa-contenedor">
+        <iframe
+          src="https://www.google.com/maps?q=Ayacucho%20Huamanga%20Peru&output=embed"
+          width="100%"
+          height="380"
+          style="border:0;"
+          allowfullscreen=""
+          loading="lazy">
+        </iframe>
+      </div>
+    </div>
+
+  </div>
+</section>

@@ -1,1 +1,50 @@
-<p>ofertas works!</p>
+<section
+  class="ofertas-hero"
+  [style.background-image]="'linear-gradient(rgba(0,0,0,0.58), rgba(20,61,115,0.38)), url(' + banners[bannerActual].imagen + ')'">
+
+  <div class="ofertas-hero-texto">
+    <h1>{{ banners[bannerActual].titulo }}</h1>
+    <p>{{ banners[bannerActual].texto }}</p>
+  </div>
+
+  <button class="flecha izquierda" (click)="anteriorBanner()">❮</button>
+  <button class="flecha derecha" (click)="siguienteBanner()">❯</button>
+
+  <div class="dots">
+    <span
+      *ngFor="let b of banners; let i = index"
+      (click)="cambiarBanner(i)"
+      [class.active]="i === bannerActual">
+    </span>
+  </div>
+</section>
+
+<section class="seccion-ofertas">
+  <div class="ofertas-contenedor">
+
+    <p class="descripcion">
+      AQUÍ ENCONTRARÁS TODOS LOS PRODUCTOS QUE ACTUALMENTE ESTÁN EN OFERTA
+    </p>
+
+    <div class="productos" *ngIf="ofertas.length > 0">
+      <div class="producto" *ngFor="let p of ofertas">
+        <div class="etiqueta-oferta">OFERTA</div>
+
+        <img [src]="getImagenUrl(p.imagen)" [alt]="p.nombre">
+
+        <h3>{{ p.nombre }}</h3>
+        <p class="descripcion-producto">{{ p.descripcion }}</p>
+        <p class="precio">S/ {{ p.precio }}</p>
+
+        <button (click)="agregar(p.nombre, p.precio, p.imagen)">
+          Agregar al carrito
+        </button>
+      </div>
+    </div>
+
+    <div class="sin-ofertas" *ngIf="ofertas.length === 0">
+      <p>NO HAY PRODUCTOS EN OFERTA POR AHORA</p>
+    </div>
+
+  </div>
+</section>
